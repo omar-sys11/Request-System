@@ -16,6 +16,7 @@ void NetworkClient::connectToServer(const QString& ip, quint16 port) {
     if (socket->state() != QAbstractSocket::UnconnectedState) {
         socket->abort();
     }
+    receiveBuffer.clear();
 
     socket->connectToHost(ip, port);
 }
@@ -27,7 +28,7 @@ bool NetworkClient::isConnected() {
 void NetworkClient::sendJson(const QString& json) {
     if (!isConnected()) return;
 
-    socket->write(json.toUtf8());
+    socket->write(json.toUtf8() + '\n');
     socket->flush();
 }
 
@@ -79,29 +80,42 @@ void NetworkClient::onDisconnected() {
 }
 
 void NetworkClient::onReadyRead() {
-    QByteArray data = socket->readAll();
+    receiveBuffer.append(socket->readAll());
+    constexpr qsizetype maxFrameSize = 65536;
+    while (true) {
+        const qsizetype end = receiveBuffer.indexOf('\n');
+        if (end < 0) {
+            if (receiveBuffer.size() > maxFrameSize) socket->abort();
+            return;
+        }
+        if (end > maxFrameSize) {
+            socket->abort();
+            receiveBuffer.clear();
+            return;
+        }
+        QByteArray data = receiveBuffer.left(end);
+        receiveBuffer.remove(0, end + 1);
 
-    QJsonDocument doc = QJsonDocument::fromJson(data);
+        QJsonDocument doc = QJsonDocument::fromJson(data);
+        if (doc.isNull() || !doc.isObject()) {
+            continue;
+        }
 
-    if (doc.isNull() || !doc.isObject()) {
-        return;
+        QJsonObject obj = doc.object();
+        QString type = obj["type"].toString();
+        QString requestId = obj["request_id"].toString();
+        QString title = obj["title"].toString();
+        QString category = obj["category"].toString();
+        QString location = obj["location"].toString();
+        QString poster = obj["poster"].toString();
+        QString status = obj["status"].toString();
+
+        if (poster.isEmpty()) {
+            poster = obj["accepted_by"].toString();
+        }
+
+        emit messageReceived(type, requestId, title, category, location, poster, status);
     }
-
-    QJsonObject obj = doc.object();
-
-    QString type = obj["type"].toString();
-    QString requestId = obj["request_id"].toString();
-    QString title = obj["title"].toString();
-    QString category = obj["category"].toString();
-    QString location = obj["location"].toString();
-    QString poster = obj["poster"].toString();
-    QString status = obj["status"].toString();
-
-    if (poster.isEmpty()) {
-        poster = obj["accepted_by"].toString();
-    }
-
-    emit messageReceived(type, requestId, title, category, location, poster, status);
 }
 
 void NetworkClient::onError(QAbstractSocket::SocketError err) {

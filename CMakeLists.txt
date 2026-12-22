@@ -6,13 +6,20 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(BUILD_DESKTOP "Build the Qt desktop client and its unit tests" ON)
+find_package(Threads REQUIRED)
+find_package(Boost REQUIRED)
+
+add_executable(server src/server.cpp)
+target_link_libraries(server PRIVATE Threads::Threads Boost::boost)
+
+if(BUILD_DESKTOP)
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
 find_package(Qt6 REQUIRED COMPONENTS Widgets Core Network Sql)
 find_package(GTest CONFIG REQUIRED)
-find_package(Threads REQUIRED)
 
 set(APP_HEADERS
         include/createrequestwindow.h
@@ -87,11 +94,4 @@ target_link_libraries(runTests
 include(GoogleTest)
 gtest_discover_tests(runTests)
 
-add_executable(server
-        src/server.cpp
-)
-
-target_link_libraries(server
-        PRIVATE
-        Threads::Threads
-)
+endif()
