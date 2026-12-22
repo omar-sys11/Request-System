@@ -62,6 +62,19 @@ ssh -N -L 12345:127.0.0.1:12345 ubuntu@EC2_PUBLIC_IP
 
 Use `127.0.0.1:12345` in the Qt client while the tunnel is open. Keep the instance's TCP port 12345 private and restrict its SSH access to your IP address. This avoids exposing the prototype's unauthenticated relay to the public internet.
 
+### Cloud deployment procedure
+
+1. Launch an eligible small Linux EC2 instance in your AWS account, with a security group that permits SSH from your own IP address. Keep port 12345 closed to external traffic.
+2. Install Docker and Git on the instance. On Ubuntu, for example, use `sudo apt-get update && sudo apt-get install -y docker.io git`.
+3. Clone this repository on the instance and check out the intended release branch.
+4. Build the Docker image and run it with the loopback port binding above. Use `sudo docker` if your Linux user has no access to the Docker daemon.
+5. Establish the SSH tunnel from your workstation and run the smoke test through the tunnel. Then start two compatible Qt clients and check the request lifecycle manually.
+6. Stop or terminate the demo instance when finished, depending on the remaining work and billing plan.
+
+The EC2 instance is the virtual machine on which Docker runs. The image bundles the compiled relay and its runtime environment, while the container is the running process. Docker's port mapping forwards connections to the relay inside that container. The SSH tunnel provides an encrypted path from the workstation to the instance's private listener.
+
+For account and cost details, see [AWS Free Tier](https://aws.amazon.com/free/) and [EC2 SSH connection guidance](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/connect-to-linux-instance.html).
+
 ## Repository structure
 
 ```text
