@@ -54,7 +54,7 @@ docker run --rm --name request-relay -p 127.0.0.1:12345:12345 request-relay
 
 From another terminal, run `python3 tests/relay_smoke.py` to verify the relay with simulated clients. The container is built with a separate C++ compiler stage and runs as a non-root user.
 
-For an EC2 demonstration, build and start this container on the instance, then connect through an SSH tunnel:
+For AWS EC2 deployment, build and start this container on the instance, then connect through an SSH tunnel:
 
 ```sh
 ssh -N -L 12345:127.0.0.1:12345 ubuntu@EC2_PUBLIC_IP
@@ -62,7 +62,7 @@ ssh -N -L 12345:127.0.0.1:12345 ubuntu@EC2_PUBLIC_IP
 
 Use `127.0.0.1:12345` in the Qt client while the tunnel is open. Keep the instance's TCP port 12345 private and restrict its SSH access to your IP address. This avoids exposing the prototype's unauthenticated relay to the public internet.
 
-### Cloud deployment procedure
+### AWS EC2 deployment
 
 1. Launch an eligible small Linux EC2 instance in your AWS account, with a security group that permits SSH from your own IP address. Keep port 12345 closed to external traffic.
 2. Install Docker and Git on the instance. On Ubuntu, for example, use `sudo apt-get update && sudo apt-get install -y docker.io git`.
