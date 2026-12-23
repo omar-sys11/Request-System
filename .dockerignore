@@ -1,0 +1,7 @@
+.git
+build*/
+*.db
+*.db-*
+.env
+src/server
+src/client

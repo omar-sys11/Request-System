@@ -61,3 +61,14 @@ compile_commands.json
 *.tmp
 *.swp
 *~
+
+/build*/
+*.user
+*.db
+*.db-journal
+*.db-shm
+*.db-wal
+/src/server
+/src/client
+*.pdb
+.env

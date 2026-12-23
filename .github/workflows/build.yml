@@ -1,0 +1,27 @@
+name: Build and test
+
+on: [push, pull_request]
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install native dependencies
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev libboost-dev libgtest-dev libgmock-dev
+      - name: Configure, build and test
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --parallel 2
+          ctest --test-dir build --output-on-failure
+      - name: Build relay container
+        run: docker build -t request-relay .
+      - name: Verify relay networking
+        run: |
+          docker run --detach --name request-relay --publish 127.0.0.1:12345:12345 request-relay
+          python3 tests/relay_smoke.py
+      - name: Show logs and remove container
+        if: always()
+        run: |
+          docker logs request-relay || true
+          docker rm -f request-relay || true

@@ -4,6 +4,7 @@
 #include <QObject>
 #include <QTcpSocket>
 #include <QString>
+#include <QByteArray>
 
 class NetworkClient : public QObject {
     Q_OBJECT
@@ -42,6 +43,7 @@ private slots:
 
 private:
     QTcpSocket* socket;
+    QByteArray receiveBuffer;
 
     void sendJson(const QString& json);
 };
